@@ -27,28 +27,28 @@ providers:
   llm:
     provider: "openrouter"
     base_url: "https://openrouter.ai/api/v1"
-    model: null
+    model: "google/gemini-2.5-flash-lite"
     temperature: 0.2
     max_tokens: 2000
     timeout_seconds: 60
 
   embeddings:
-    provider: null
-    model: null
+    provider: "openrouter"
+    base_url: "https://openrouter.ai/api/v1"
+    model: "qwen/qwen3-embedding-8b"
     dimensions: null
     timeout_seconds: 60
 
   evaluator:
-    provider: null
-    model: null
+    provider: "openrouter"
+    base_url: "https://openrouter.ai/api/v1"
+    model: "google/gemini-3.1-flash-lite"
     temperature: 0.0
     timeout_seconds: 120
 
 # Variáveis de ambiente esperadas
 environment_variables:
   openrouter_api_key: "OPENROUTER_API_KEY"
-  embeddings_api_key: "EMBEDDINGS_API_KEY"
-  evaluator_api_key: "EVALUATOR_API_KEY"
 
 # Ingestão documental
 ingestion:
@@ -135,7 +135,7 @@ evaluation:
 
   metrics:
     - "faithfulness"
-    - "answer_relevancy"
+    - "response_relevancy"
     - "context_precision"
     - "context_recall"
 

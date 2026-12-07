@@ -48,18 +48,18 @@ technologies:
 models:
   generation:
     provider: "openrouter"
-    model: null
-    status: "to_be_defined"
+    model: "google/gemini-2.5-flash-lite"
+    status: "provisional"
 
   embeddings:
-    provider: null
-    model: null
-    status: "to_be_defined"
+    provider: "openrouter"
+    model: "qwen/qwen3-embedding-8b"
+    status: "provisional"
 
   evaluation:
-    provider: null
-    model: null
-    status: "to_be_defined"
+    provider: "openrouter"
+    model: "google/gemini-3.1-flash-lite"
+    status: "provisional"
 
 documents:
   specifications:

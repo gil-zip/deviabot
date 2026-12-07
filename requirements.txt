@@ -1,29 +1,29 @@
 # Interface
-streamlit
+streamlit==1.68.0
 
 # Integração com modelos
-openai
-httpx
+openai==3.66.0
+httpx==0.29.0
 
 # Configuração
-python-dotenv
-PyYAML
+python-dotenv==1.2.4
+PyYAML==6.0.4
 
 # Processamento documental
-PyMuPDF
-tiktoken
+PyMuPDF==2.2
+tiktoken==0.14.0
 
 # Recuperação e armazenamento vetorial
-chromadb
-rank-bm25
+chromadb==1.5.9
+rank-bm25==0.2.2
 
 # Avaliação
-ragas
+ragas==0.4.4
 
 # Relatórios e dados
-pandas
-jinja2
+pandas==3.1.2
+jinja2==3.1.6
 
 # Testes
-pytest
-pytest-cov
+pytest==9.2.0
+pytest-cov==7.1.0
