@@ -1,0 +1,29 @@
+# Interface
+streamlit
+
+# Integração com modelos
+openai
+httpx
+
+# Configuração
+python-dotenv
+PyYAML
+
+# Processamento documental
+PyMuPDF
+tiktoken
+
+# Recuperação e armazenamento vetorial
+chromadb
+rank-bm25
+
+# Avaliação
+ragas
+
+# Relatórios e dados
+pandas
+jinja2
+
+# Testes
+pytest
+pytest-cov

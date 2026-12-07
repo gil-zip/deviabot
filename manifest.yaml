@@ -1,0 +1,105 @@
+# Manifest do projeto DevIABot
+
+project:
+  name: "DevIABot"
+  version: "0.1.0"
+  description: >
+    Chatbot com arquitetura RAG para consultoria técnica,
+    planejamento de projetos e geração de Harness para
+    agentes externos de programação.
+  language: "Python"
+  python_version: "3.12"
+  status: "initial_structure"
+
+application:
+  interface: "Streamlit"
+  architecture: "RAG"
+  execution_mode: "local"
+
+features:
+  - id: "technical_consulting"
+    name: "Consultoria técnica com RAG"
+    status: "planned"
+
+  - id: "project_planning"
+    name: "Planejamento de projetos"
+    status: "planned"
+
+  - id: "harness_generation"
+    name: "Geração de Harness"
+    status: "planned"
+
+  - id: "rag_evaluation"
+    name: "Avaliação do RAG"
+    status: "planned"
+
+technologies:
+  language: "Python 3.12"
+  interface: "Streamlit"
+  llm_provider: "OpenRouter"
+  document_processing: "PyMuPDF"
+  tokenizer: "tiktoken"
+  vector_store: "ChromaDB"
+  lexical_retrieval: "BM25"
+  fusion: "Reciprocal Rank Fusion"
+  evaluation: "RAGAS"
+  testing: "pytest"
+
+models:
+  generation:
+    provider: "openrouter"
+    model: null
+    status: "to_be_defined"
+
+  embeddings:
+    provider: null
+    model: null
+    status: "to_be_defined"
+
+  evaluation:
+    provider: null
+    model: null
+    status: "to_be_defined"
+
+documents:
+  specifications:
+    - "docs/specs/project_spec.md"
+    - "docs/specs/rag_spec.md"
+    - "docs/specs/spec_evaluation.md"
+
+  instructions:
+    - "AGENTS.md"
+    - "BOOTSTRAP_PROMPT.md"
+    - "ACCEPTANCE_CRITERIA.md"
+    - "persona.md"
+
+  configuration:
+    - "config/settings.yaml"
+    - ".env.example"
+
+  documentation:
+    - "README.md"
+
+data:
+  document_corpus: "data/documents/"
+  evaluation_dataset: "data/evaluation/evaluation_dataset.json"
+  vector_database: "data/chroma/"
+  reports: "reports/"
+
+evaluation:
+  framework: "RAGAS"
+  minimum_main_cases: 20
+  recommended_main_cases: 25
+  minimum_negative_cases: 5
+  strategies:
+    - "bm25"
+    - "vector"
+    - "hybrid"
+
+delivery:
+  source_code: true
+  documentation: true
+  tests: true
+  harness: true
+  evaluation_reports: true
+  dependency_file: "requirements.txt"

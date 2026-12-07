@@ -1,0 +1,141 @@
+
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deviabot.local/schemas/evaluation_dataset.schema.json",
+  "title": "DevIABot Evaluation Dataset",
+  "description": "Estrutura do conjunto de dados utilizado na avaliação do RAG do DevIABot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "main_cases",
+    "negative_cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "main_cases": {
+      "type": "array",
+      "description": "Casos principais utilizados na avaliação com RAGAS.",
+      "minItems": 20,
+      "items": {
+        "$ref": "#/$defs/main_case"
+      }
+    },
+    "negative_cases": {
+      "type": "array",
+      "description": "Casos complementares sem resposta disponível na base documental.",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/negative_case"
+      }
+    }
+  },
+  "$defs": {
+    "category": {
+      "type": "string",
+      "enum": [
+        "conceitos_fundamentais",
+        "desenvolvimento_assistido_ia",
+        "harness_agentes",
+        "arquitetura_rag",
+        "perguntas_integradas"
+      ]
+    },
+    "main_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "question",
+        "reference",
+        "reference_contexts",
+        "source_documents",
+        "source_pages",
+        "expected_facts"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^EV-[0-9]{3,}$"
+        },
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 10
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 10
+        },
+        "reference_contexts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_documents": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "expected_facts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "negative_case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question",
+        "reason_no_answer",
+        "expected_behavior"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^NEG-[0-9]{3,}$"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 10
+        },
+        "reason_no_answer": {
+          "type": "string",
+          "minLength": 10
+        },
+        "expected_behavior": {
+          "type": "string",
+          "minLength": 10
+        }
+      }
+    }
+  }
+}

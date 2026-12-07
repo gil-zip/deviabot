@@ -1,0 +1,160 @@
+
+# Configurações gerais do DevIABot
+
+app:
+  name: "DevIABot"
+  environment: "development"
+  debug: true
+  language: "pt-BR"
+
+# Interface Streamlit
+ui:
+  page_title: "DevIABot"
+  page_icon: "🤖"
+  layout: "wide"
+  initial_sidebar_state: "expanded"
+
+# Diretórios
+paths:
+  documents: "data/documents"
+  chroma: "data/chroma"
+  evaluation_dataset: "data/evaluation/evaluation_dataset.json"
+  reports: "reports"
+  logs: "logs"
+
+# Provedor de modelos
+providers:
+  llm:
+    provider: "openrouter"
+    base_url: "https://openrouter.ai/api/v1"
+    model: null
+    temperature: 0.2
+    max_tokens: 2000
+    timeout_seconds: 60
+
+  embeddings:
+    provider: null
+    model: null
+    dimensions: null
+    timeout_seconds: 60
+
+  evaluator:
+    provider: null
+    model: null
+    temperature: 0.0
+    timeout_seconds: 120
+
+# Variáveis de ambiente esperadas
+environment_variables:
+  openrouter_api_key: "OPENROUTER_API_KEY"
+  embeddings_api_key: "EMBEDDINGS_API_KEY"
+  evaluator_api_key: "EVALUATOR_API_KEY"
+
+# Ingestão documental
+ingestion:
+  supported_extensions:
+    - ".pdf"
+  recursive: true
+  extract_metadata: true
+  preserve_page_numbers: true
+
+# Chunking
+chunking:
+  strategy: "recursive"
+  max_tokens: 700
+  overlap_tokens: 100
+  min_tokens: 50
+  tokenizer: "tiktoken"
+  tokenizer_model: null
+
+# Armazenamento vetorial
+vector_store:
+  provider: "chromadb"
+  collection_name: "deviabot_documents"
+  distance_metric: "cosine"
+  persist_directory: "data/chroma"
+
+# Recuperação
+retrieval:
+  default_strategy: "hybrid"
+  top_k: 5
+
+  bm25:
+    enabled: true
+    candidate_k: 20
+
+  vector:
+    enabled: true
+    candidate_k: 20
+
+  rrf:
+    enabled: true
+    k: 60
+
+# Geração
+generation:
+  temperature: 0.2
+  max_tokens: 2000
+  context_max_tokens: 6000
+  include_sources: true
+  abstain_without_evidence: true
+
+  query_reformulation:
+    enabled: false
+
+# Conversação
+conversation:
+  history_enabled: true
+  max_history_messages: 20
+  persistence: "streamlit_session"
+
+# Planejamento de projetos
+planning:
+  progressive_questions: true
+  require_confirmation_before_finalization: true
+  require_review_before_export: true
+
+# Harness
+harness:
+  output_directory: "outputs/harness"
+  generate_bootstrap_prompt: true
+  generate_agents_file: true
+  generate_acceptance_criteria: true
+  export_format: "zip"
+
+# Avaliação
+evaluation:
+  enabled: true
+  framework: "ragas"
+  dataset_path: "data/evaluation/evaluation_dataset.json"
+
+  strategies:
+    - "bm25"
+    - "vector"
+    - "hybrid"
+
+  metrics:
+    - "faithfulness"
+    - "answer_relevancy"
+    - "context_precision"
+    - "context_recall"
+
+  negative_cases:
+    enabled: true
+    minimum_cases: 5
+
+  report:
+    html: true
+    json: true
+    csv: true
+
+# Logging
+logging:
+  level: "INFO"
+  directory: "logs"
+  log_to_file: true
+  log_to_console: true
+
+# Testes
+testing:
+  use_mocks_for_external_apis: true
