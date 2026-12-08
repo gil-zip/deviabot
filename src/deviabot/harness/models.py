@@ -1,6 +1,8 @@
 """Data models and validation for Harness document generation and export."""
 
 from dataclasses import dataclass, field
+import hashlib
+import json
 
 from deviabot.core.exceptions import HarnessError
 from deviabot.orchestration.planning_models import ProjectPlan
@@ -35,10 +37,27 @@ class HarnessBundle:
     project_name: str
     documents: dict[str, HarnessDocument] = field(default_factory=dict)
     reviewed_and_confirmed: bool = False
+    source_plan_fingerprint: str = ""
+    reviewed_documents_fingerprint: str = ""
+    invalidated: bool = False
 
     def selected_documents(self) -> list[HarnessDocument]:
         """Return only documents selected for export."""
         return [doc for doc in self.documents.values() if doc.selected]
+
+    def documents_fingerprint(self) -> str:
+        payload = [
+            (name, doc.content, doc.selected)
+            for name, doc in sorted(self.documents.items())
+        ]
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def plan_fingerprint(plan: ProjectPlan) -> str:
+    """Return a stable fingerprint of all plan data relevant to Harness output."""
+    encoded = json.dumps(plan.to_dict(), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def validate_confirmed_plan(plan: ProjectPlan) -> None:

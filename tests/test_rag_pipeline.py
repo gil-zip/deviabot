@@ -14,7 +14,11 @@ from deviabot.generation.prompts import ABSTENTION_MESSAGE
 from deviabot.generation.providers import EmbeddingProvider, LLMProvider
 from deviabot.generation.rag_pipeline import build_rag_pipeline_from_settings
 from deviabot.ingestion.pipeline import run_ingestion
-from deviabot.retrieval.hybrid_retriever import FusedResult, reciprocal_rank_fusion
+from deviabot.retrieval.hybrid_retriever import (
+    FusedResult,
+    HybridRetriever,
+    reciprocal_rank_fusion,
+)
 
 
 class MockEmbeddingProvider(EmbeddingProvider):
@@ -82,6 +86,41 @@ def test_reciprocal_rank_fusion_scoring_and_tiebreak():
     assert fused[1].vector_rank is None
 
 
+def test_hybrid_output_preserves_all_pre_fusion_candidates():
+    class CandidateRetriever:
+        def __init__(self, candidates):
+            self.candidates = candidates
+
+        def retrieve(self, query, top_k):
+            return self.candidates[:top_k]
+
+    chunk_a = DocumentChunk("a", "doc-a", "a.pdf", 1, "a")
+    chunk_b = DocumentChunk("b", "doc-b", "b.pdf", 2, "b")
+    chunk_c = DocumentChunk("c", "doc-c", "c.pdf", 3, "c")
+    bm25_candidates = [
+        RetrievedChunk(chunk_a, 8.0, 1, "bm25"),
+        RetrievedChunk(chunk_b, 4.0, 2, "bm25"),
+    ]
+    vector_candidates = [
+        RetrievedChunk(chunk_b, 0.9, 1, "vector"),
+        RetrievedChunk(chunk_c, 0.7, 2, "vector"),
+    ]
+    retriever = HybridRetriever(
+        CandidateRetriever(bm25_candidates),
+        CandidateRetriever(vector_candidates),
+        bm25_candidate_k=2,
+        vector_candidate_k=2,
+        rrf_k=60,
+        top_k=1,
+    )
+
+    result = retriever.retrieve("query", strategy="hybrid")
+
+    assert [item.chunk.chunk_id for item in result.bm25_results] == ["a", "b"]
+    assert [item.chunk.chunk_id for item in result.vector_results] == ["b", "c"]
+    assert [item.retrieved.chunk.chunk_id for item in result.results] == ["b"]
+
+
 def test_context_builder_respects_token_budget():
     c1 = DocumentChunk("c1", "d1", "a.pdf", 1, "palavra " * 40, {"filename": "a.pdf", "page_start": 1})
     c2 = DocumentChunk("c2", "d1", "a.pdf", 2, "palavra " * 40, {"filename": "a.pdf", "page_start": 2})
@@ -146,6 +185,10 @@ def test_rag_pipeline_strategies_citations_and_abstention(tmp_path: Path):
         assert res.strategy == strat
         assert res.abstained is False
         assert len(res.sources) >= 1
+        assert len(res.retrieved_contexts) >= 1
+        assert len(res.retrieval_rankings) >= 1
+        assert res.retrieval_rankings[0]["chunk_id"] == res.sources[0]["chunk_id"]
+        assert res.retrieval_rankings[0]["used_in_context"] is True
         assert res.retrieval_latency_ms >= 0.0
         assert res.generation_latency_ms >= 0.0
 
@@ -154,3 +197,4 @@ def test_rag_pipeline_strategies_citations_and_abstention(tmp_path: Path):
     assert abstain_res.abstained is True
     assert abstain_res.answer == ABSTENTION_MESSAGE
     assert abstain_res.sources == []
+    assert abstain_res.retrieved_contexts == []

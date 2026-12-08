@@ -234,6 +234,19 @@ As métricas principais serão:
 
 Os resultados deverão ser registrados em formatos estruturados e apresentados em relatório HTML, conforme `docs/specs/spec_evaluation.md`.
 
+O dataset deve conter pelo menos 20 casos principais, com alvo recomendado de 25, abrangendo cinco categorias temáticas e buscando equilíbrio sem cotas artificiais. Deve conter também pelo menos cinco casos negativos separados.
+
+O programa valida a estrutura e a existência dos documentos e páginas citados. O schema armazena documentos e páginas em listas separadas, sem associar automaticamente cada página a um arquivo; a correspondência semântica entre perguntas, referências, contextos e evidências depende de revisão humana.
+
+Após a revisão humana do conjunto com pelo menos 20 casos principais e cinco casos negativos, execute na raiz do projeto com o ambiente virtual ativado:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m deviabot.evaluation
+```
+
+O dataset deve ser elaborado a partir do corpus real. A avaliação não cria casos automaticamente e interrompe a execução quando o dataset, os índices ou suas referências não passam pela validação. Consulte `docs/evaluation/README.md` para os detalhes de saída e parâmetros.
+
 ## 12. Documentação técnica
 
 As especificações e instruções do projeto estão organizadas em:

@@ -28,6 +28,8 @@ class RetrievalOutput:
     bm25_candidates: int = 0
     vector_candidates: int = 0
     latency_ms: float = 0.0
+    bm25_results: list[RetrievedChunk] = field(default_factory=list)
+    vector_results: list[RetrievedChunk] = field(default_factory=list)
 
 
 def reciprocal_rank_fusion(
@@ -113,6 +115,7 @@ class HybridRetriever:
                 results=results,
                 bm25_candidates=len(bm25_res),
                 latency_ms=round((time.perf_counter() - start) * 1000, 2),
+                bm25_results=bm25_res,
             )
 
         if normalized == "vector":
@@ -128,6 +131,7 @@ class HybridRetriever:
                 results=results,
                 vector_candidates=len(vec_res),
                 latency_ms=round((time.perf_counter() - start) * 1000, 2),
+                vector_results=vec_res,
             )
 
         if normalized == "hybrid":
@@ -144,6 +148,8 @@ class HybridRetriever:
                 bm25_candidates=len(bm25_res),
                 vector_candidates=len(vec_res),
                 latency_ms=round((time.perf_counter() - start) * 1000, 2),
+                bm25_results=bm25_res,
+                vector_results=vec_res,
             )
 
         raise RetrievalError(f"Unsupported retrieval strategy: '{strategy}'.")

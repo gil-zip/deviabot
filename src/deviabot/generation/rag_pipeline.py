@@ -32,6 +32,11 @@ class RAGResult:
     total_latency_ms: float = 0.0
     model: str = ""
     usage: dict[str, int] = field(default_factory=dict)
+    retrieved_contexts: list[str] = field(default_factory=list)
+    retrieval_rankings: list[dict[str, Any]] = field(default_factory=list)
+    bm25_rankings: list[dict[str, Any]] = field(default_factory=list)
+    vector_rankings: list[dict[str, Any]] = field(default_factory=list)
+    hybrid_rankings: list[dict[str, Any]] = field(default_factory=list)
 
 
 class RAGPipeline:
@@ -84,6 +89,18 @@ class RAGPipeline:
                 generation_latency_ms=0.0,
                 total_latency_ms=round((time.perf_counter() - total_start) * 1000, 2),
                 model=getattr(self.llm_provider, "model", ""),
+                retrieval_rankings=_serialize_rankings(retrieval_out, set()),
+                bm25_rankings=_serialize_candidates(
+                    retrieval_out.bm25_results, "bm25", set()
+                ),
+                vector_rankings=_serialize_candidates(
+                    retrieval_out.vector_results, "vector", set()
+                ),
+                hybrid_rankings=(
+                    _serialize_rankings(retrieval_out, set())
+                    if retrieval_out.strategy == "hybrid"
+                    else []
+                ),
             )
 
         messages = build_rag_messages(question, assembled.context_text)
@@ -93,6 +110,7 @@ class RAGPipeline:
             max_tokens=self.max_tokens,
         )
 
+        used_chunk_ids = {item.retrieved.chunk.chunk_id for item in assembled.used_results}
         return RAGResult(
             question=question,
             answer=gen_response.content,
@@ -105,7 +123,73 @@ class RAGPipeline:
             total_latency_ms=round((time.perf_counter() - total_start) * 1000, 2),
             model=gen_response.model,
             usage=gen_response.usage,
+            retrieved_contexts=[item.retrieved.chunk.text for item in assembled.used_results],
+            retrieval_rankings=_serialize_rankings(
+                retrieval_out,
+                used_chunk_ids,
+            ),
+            bm25_rankings=_serialize_candidates(
+                retrieval_out.bm25_results, "bm25", used_chunk_ids
+            ),
+            vector_rankings=_serialize_candidates(
+                retrieval_out.vector_results, "vector", used_chunk_ids
+            ),
+            hybrid_rankings=(
+                _serialize_rankings(retrieval_out, used_chunk_ids)
+                if retrieval_out.strategy == "hybrid"
+                else []
+            ),
         )
+
+
+def _serialize_rankings(retrieval_out, used_chunk_ids: set[str]) -> list[dict[str, Any]]:
+    """Serialize retrieval evidence without changing the public answer behavior."""
+    return [
+        _chunk_ranking_record(
+            item.retrieved.chunk,
+            {
+                "chunk_id": item.retrieved.chunk.chunk_id,
+                "strategy": retrieval_out.strategy,
+                "final_rank": item.retrieved.rank,
+                "score": item.retrieved.score,
+                "bm25_rank": item.bm25_rank,
+                "vector_rank": item.vector_rank,
+                "rrf_score": item.rrf_score if retrieval_out.strategy == "hybrid" else None,
+                "used_in_context": item.retrieved.chunk.chunk_id in used_chunk_ids,
+            },
+        )
+        for item in retrieval_out.results
+    ]
+
+
+def _serialize_candidates(candidates, strategy: str, used_chunk_ids: set[str]):
+    """Capture a lexical or vector candidate list before any RRF truncation."""
+    return [
+        _chunk_ranking_record(
+            item.chunk,
+            {
+                "strategy": strategy,
+                "rank": item.rank,
+                "score": item.score,
+                "used_in_context": item.chunk.chunk_id in used_chunk_ids,
+            },
+        )
+        for item in candidates
+    ]
+
+
+def _chunk_ranking_record(chunk, ranking: dict[str, Any]) -> dict[str, Any]:
+    metadata = chunk.metadata or {}
+    source_path = str(metadata.get("source_path") or chunk.source_path)
+    return {
+        **ranking,
+        "chunk_id": chunk.chunk_id,
+        "document_id": chunk.document_id,
+        "document": source_path,
+        "filename": metadata.get("filename") or Path(source_path).name,
+        "page_start": metadata.get("page_start", chunk.page_number),
+        "page_end": metadata.get("page_end", chunk.page_number),
+    }
 
 
 def build_rag_pipeline_from_settings(

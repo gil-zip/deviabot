@@ -125,3 +125,76 @@ def test_planning_correction_and_explicit_confirmation():
     assert service.messages == []
     assert service.plan.name == ""
     assert service.plan.confirmed_by_user is False
+
+
+def test_essential_suggestions_block_confirmation_but_optional_suggestions_do_not():
+    from deviabot.orchestration.planning_models import PlanningItem, ProjectPlan
+
+    plan = ProjectPlan(
+        problem_statement="Automatizar triagem",
+        target_audience="Pesquisadores",
+        objectives=[PlanningItem("Triagem rápida", "user_provided")],
+        functional_requirements=[PlanningItem("Upload de arquivos CSV", "user_provided")],
+        constraints=[PlanningItem("Sem banco externo", "user_provided")],
+        technologies=[PlanningItem("Usar banco PostgreSQL", "suggested", essential=True)],
+    )
+    service = PlanningService(llm_provider=_MockPlanningLLM([]), plan=plan)
+
+    with pytest.raises(PlanningError, match="sugestões essenciais"):
+        service.confirm_plan()
+    assert plan.technologies[0].status == "suggested"
+
+    plan.technologies[0].essential = False
+    plan.technologies.append(PlanningItem("Usar Redis", "pending_confirmation"))
+    confirmed = service.confirm_plan()
+    assert confirmed.confirmed_by_user is True
+    assert plan.technologies[0].status == "suggested"
+    assert plan.technologies[1].status == "pending_confirmation"
+
+
+def test_changes_after_confirmation_require_confirmation_again():
+    from deviabot.orchestration.planning_models import PlanningItem, ProjectPlan
+
+    plan = ProjectPlan(
+        description="Triagem de dados",
+        target_audience="Pesquisadores",
+        objectives=[PlanningItem("Triagem rápida", "user_provided")],
+        functional_requirements=[PlanningItem("Upload de arquivos CSV", "user_provided")],
+        constraints=[PlanningItem("Sem banco externo", "user_provided")],
+        technologies=[PlanningItem("Python", "user_provided")],
+    )
+    llm = _MockPlanningLLM(
+        [{"updates": {"description": "Triagem de dados científicos"}, "assistant_reply": "Atualizei a descrição."}]
+    )
+    service = PlanningService(llm_provider=llm, plan=plan)
+    service.confirm_plan()
+
+    service.process_message("A descrição correta é triagem de dados científicos.")
+
+    assert service.plan.description == "Triagem de dados científicos"
+    assert service.plan.confirmed_by_user is False
+    assert service.plan.stage == "review"
+
+
+def test_model_cannot_confirm_suggestion_without_explicit_user_acceptance():
+    from deviabot.orchestration.planning_models import PlanningItem, ProjectPlan
+
+    plan = ProjectPlan(
+        description="Triagem de dados",
+        target_audience="Pesquisadores",
+        objectives=[PlanningItem("Triagem rápida", "user_provided")],
+        functional_requirements=[PlanningItem("Upload de arquivos CSV", "user_provided")],
+        constraints=[PlanningItem("Sem banco externo", "user_provided")],
+        technologies=[PlanningItem("FastAPI", "suggested")],
+    )
+    llm = _MockPlanningLLM(
+        [{
+            "updates": {"technologies": [{"content": "FastAPI", "status": "confirmed"}]},
+            "assistant_reply": "Atualizado.",
+        }]
+    )
+    service = PlanningService(llm_provider=llm, plan=plan)
+
+    service.process_message("Quero acrescentar uma observação sobre o prazo.")
+
+    assert service.plan.technologies[0].status == "suggested"

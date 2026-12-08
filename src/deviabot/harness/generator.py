@@ -5,6 +5,7 @@ from deviabot.harness.models import (
     HARNESS_FILENAMES,
     HarnessBundle,
     HarnessDocument,
+    plan_fingerprint,
     validate_confirmed_plan,
 )
 from deviabot.harness.templates import TEMPLATE_RENDERERS
@@ -33,6 +34,7 @@ class HarnessGenerator:
             project_name=plan.name or "projeto",
             documents=documents,
             reviewed_and_confirmed=False,
+            source_plan_fingerprint=plan_fingerprint(plan),
         )
 
     def update_document_content(
@@ -49,6 +51,7 @@ class HarnessGenerator:
             doc.content = new_content
             doc.edited_by_user = True
             bundle.reviewed_and_confirmed = False
+            bundle.reviewed_documents_fingerprint = ""
         return doc
 
     def regenerate_document(
@@ -60,6 +63,10 @@ class HarnessGenerator:
     ) -> HarnessDocument:
         """Regenerate a single document, protecting manual edits unless confirmed."""
         validate_confirmed_plan(plan)
+        if bundle.source_plan_fingerprint != plan_fingerprint(plan):
+            bundle.invalidated = True
+            bundle.reviewed_and_confirmed = False
+            raise HarnessError("O planejamento mudou. Gere um novo bundle antes de regenerar documentos.")
         if filename not in bundle.documents or filename not in TEMPLATE_RENDERERS:
             raise HarnessError(f"Documento inválido para regeneração: {filename}")
 
@@ -82,4 +89,5 @@ class HarnessGenerator:
         )
         bundle.documents[filename] = updated
         bundle.reviewed_and_confirmed = False
+        bundle.reviewed_documents_fingerprint = ""
         return updated

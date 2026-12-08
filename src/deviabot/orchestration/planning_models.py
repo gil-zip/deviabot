@@ -27,6 +27,7 @@ class PlanningItem:
     content: str
     status: ItemStatus = "user_provided"
     rationale: str = ""
+    essential: bool = False
 
 
 @dataclass
@@ -69,7 +70,7 @@ class ProjectPlan:
         return gaps
 
     def has_pending_suggestions(self) -> bool:
-        """Check if there are suggested items awaiting user confirmation."""
+        """Check if any suggestions are awaiting user confirmation."""
         collections = (
             self.objectives,
             self.functional_requirements,
@@ -86,6 +87,26 @@ class ProjectPlan:
             for col in collections
             for item in col
         )
+
+    def essential_pending_suggestions(self) -> list[str]:
+        """Return essential suggestions that must be resolved before confirmation."""
+        collections = (
+            self.objectives,
+            self.functional_requirements,
+            self.non_functional_requirements,
+            self.scope_in,
+            self.scope_out,
+            self.constraints,
+            self.architecture_decisions,
+            self.technologies,
+            self.risks,
+        )
+        return [
+            item.content
+            for collection in collections
+            for item in collection
+            if item.essential and item.status in ("suggested", "pending_confirmation")
+        ]
 
     def to_summary_markdown(self) -> str:
         """Render a structured markdown summary distinguishing confirmed vs suggested items."""
@@ -114,7 +135,8 @@ class ProjectPlan:
             if active:
                 lines.append(f"\n**{title}:**")
                 for item in active:
-                    lines.append(f"- [{item.status}] {item.content}")
+                    importance = ", essencial" if item.essential else ", opcional"
+                    lines.append(f"- [{item.status}{importance}] {item.content}")
 
         gaps = self.open_gaps or self.identify_gaps()
         if gaps:
@@ -128,7 +150,12 @@ class ProjectPlan:
         """Serialize plan into a plain dictionary."""
         def _ser(items: list[PlanningItem]) -> list[dict[str, str]]:
             return [
-                {"content": i.content, "status": i.status, "rationale": i.rationale}
+                {
+                    "content": i.content,
+                    "status": i.status,
+                    "rationale": i.rationale,
+                    "essential": i.essential,
+                }
                 for i in items
             ]
 

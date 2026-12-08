@@ -58,17 +58,13 @@ Nunca indexar o dataset como parte do corpus de conhecimento.
 
 ### 4.2. Quantidade
 
-O conjunto principal deverá conter:
-
-- Pelo menos 20 casos válidos.
-- Meta inicial recomendada de 25 casos.
-- Cinco casos negativos complementares.
+O conjunto principal deverá conter pelo menos 20 casos válidos, com alvo inicial recomendado de 25. Além dele, manter pelo menos cinco casos negativos complementares, contabilizados separadamente.
 
 A quantidade de casos negativos não será contabilizada no mínimo de casos principais.
 
 ### 4.3. Categorias
 
-Quando utilizada a meta de 25 casos, distribuir os casos principais nas cinco categorias:
+Organizar os casos principais nas cinco categorias temáticas:
 
 1. Conceitos fundamentais.
 2. Desenvolvimento assistido por IA.
@@ -76,7 +72,7 @@ Quando utilizada a meta de 25 casos, distribuir os casos principais nas cinco ca
 4. Arquitetura e RAG.
 5. Perguntas integradas.
 
-A distribuição inicial recomendada é de cinco casos por categoria.
+Buscar uma distribuição equilibrada entre as categorias conforme o corpus, sem exigir cotas artificiais por categoria.
 
 ### 4.4. Referências
 
@@ -91,7 +87,7 @@ Cada caso principal deverá possuir:
 - Páginas de origem.
 - Fatos esperados.
 
-As respostas e os contextos de referência deverão ser revisados por uma pessoa.
+As respostas e os contextos de referência deverão ser revisados por uma pessoa. A validação automatizada cobre estrutura e existência dos documentos e páginas; a correspondência semântica entre perguntas, referências, contextos e evidências exige revisão humana. Como o schema mantém documentos e páginas em listas separadas, a ferramenta não associa automaticamente cada página a um documento específico.
 
 Não utilizar exclusivamente respostas produzidas pelo próprio sistema avaliado para construir as referências.
 
@@ -242,7 +238,7 @@ Executar os mesmos casos nas três estratégias.
 
 ### 9.3. Casos negativos
 
-Executar os cinco casos negativos utilizando a recuperação híbrida como estratégia principal.
+Executar todos os casos negativos (mínimo de cinco) utilizando a recuperação híbrida como estratégia principal.
 
 Registrar:
 

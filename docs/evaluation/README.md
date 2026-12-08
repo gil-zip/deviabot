@@ -6,7 +6,7 @@ A metodologia, as métricas e os critérios de avaliação estão definidos em:
 
 `docs/specs/spec_evaluation.md`
 
-Este README complementa a especificação, apresentando a organização dos dados e os procedimentos esperados para execução e análise dos experimentos.
+Este README complementa a especificação, apresentando a organização dos dados e o procedimento implementado para executar e analisar os experimentos.
 
 ## 1. Objetivos
 
@@ -53,7 +53,7 @@ O dataset será organizado em duas partes:
 
 ### 3.1. Casos principais
 
-Deverá possuir pelo menos 20 casos válidos, com meta inicial recomendada de 25.
+Deverá possuir pelo menos 20 casos principais válidos, com alvo inicial recomendado de 25.
 
 Os casos deverão conter:
 
@@ -66,7 +66,7 @@ Os casos deverão conter:
 - Páginas de origem.
 - Fatos esperados.
 
-A meta de 25 casos contempla cinco categorias, com cinco casos em cada uma:
+Os casos deverão cobrir cinco categorias temáticas:
 
 1. Conceitos fundamentais.
 2. Desenvolvimento assistido por IA.
@@ -74,11 +74,11 @@ A meta de 25 casos contempla cinco categorias, com cinco casos em cada uma:
 4. Arquitetura e RAG.
 5. Perguntas integradas.
 
-A distribuição poderá ser ajustada caso a composição do corpus documental justifique outra organização, desde que as categorias e a cobertura sejam documentadas.
+Deve-se buscar uma distribuição equilibrada entre as categorias conforme a cobertura real do corpus, sem exigir o preenchimento artificial de cotas.
 
 ### 3.2. Casos negativos
 
-Além dos casos principais, deverão existir cinco casos negativos complementares.
+Além dos casos principais, deverão existir pelo menos cinco casos negativos complementares.
 
 Esses casos deverão conter perguntas sem resposta disponível na base documental.
 
@@ -100,7 +100,7 @@ Antes da execução dos experimentos, validar:
 - Organização dos casos negativos.
 - Quantidade mínima de casos válidos.
 
-A validação estrutural não substitui a revisão humana da qualidade das perguntas, respostas de referência e contextos.
+A validação automatizada é estrutural e documental: verifica o schema, os PDFs citados e se cada página informada existe em pelo menos um dos PDFs do caso. O schema mantém documentos e páginas em listas separadas, por isso a ferramenta não associa cada página a um documento específico. Ela também não comprova correspondência semântica entre pergunta, referência, contextos e evidências. Essas verificações são responsabilidade da revisão humana.
 
 ## 5. Estratégias experimentais
 
@@ -150,7 +150,24 @@ O procedimento deverá:
 9. Avaliar os casos negativos.
 10. Gerar os arquivos de saída.
 
-O comando definitivo deverá ser documentado após a implementação do ponto de entrada do módulo de avaliação. Não presumir comandos que ainda não tenham sido implementados.
+Com o ambiente virtual ativado, execute na raiz do repositório:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m deviabot.evaluation
+```
+
+Em Linux/macOS:
+
+```bash
+PYTHONPATH=src python -m deviabot.evaluation
+```
+
+O caminho do dataset e de relatórios pode ser substituído por `--dataset` e `--reports-dir`. O comando valida o schema, a quantidade mínima, os documentos/páginas de origem, a correspondência dos índices BM25/Chroma e o modelo de embeddings antes de iniciar as chamadas aos modelos. Uma falha de pré-requisito interrompe a execução sem criar uma pontuação.
+
+A avaliação executa chamadas ao modelo gerador, ao provedor de embeddings para Vector/Hybrid e ao avaliador RAGAS. Use-a sob demanda; chamadas ao provedor podem ter custo. Cada execução recebe diretório próprio em `reports/<run_id>/` com `report.html`, `results.json`, `results.csv` e `metadata.json`.
+
+O arquivo do dataset ainda precisa ser criado e revisado por pessoas. Use `evaluation_dataset.schema.json` como contrato; não preencha casos com perguntas, referências ou evidências sintéticas. Sem o dataset curado, a avaliação termina com mensagem de dataset ausente.
 
 ## 8. Resultados
 

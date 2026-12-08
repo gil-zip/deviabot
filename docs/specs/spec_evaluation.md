@@ -165,23 +165,11 @@ As avaliações automatizadas não substituirão a validação humana, especialm
 
 ### 5.1. Quantidade e organização
 
-O conjunto inicial de avaliação deverá conter:
+O conjunto de avaliação deverá conter pelo menos 20 casos principais válidos. O alvo inicial recomendado é de 25 casos. Além deles, deverá conter pelo menos cinco casos negativos complementares para avaliar a capacidade de abstenção.
 
-- 25 casos principais para avaliação com RAGAS.
-- 5 casos negativos complementares para avaliar a capacidade de abstenção.
+Os casos principais deverão cobrir cinco categorias temáticas: conceitos fundamentais, desenvolvimento assistido por IA, Harness e agentes, arquitetura e RAG, e perguntas integradas. Deve-se buscar uma distribuição equilibrada entre as categorias, considerando a cobertura real do corpus, sem exigir o preenchimento artificial de cotas.
 
-Os 25 casos principais serão distribuídos em cinco categorias:
-
-| Categoria | Quantidade |
-|---|---:|
-| Conceitos fundamentais | 5 |
-| Desenvolvimento assistido por IA | 5 |
-| Harness e agentes | 5 |
-| Arquitetura e RAG | 5 |
-| Perguntas integradas | 5 |
-| **Total** | **25** |
-
-A distribuição permitirá avaliar consultas conceituais, técnicas e perguntas que exijam a integração de informações provenientes de diferentes documentos.
+A cobertura deverá contemplar consultas conceituais, técnicas e perguntas que exijam a integração de informações provenientes de diferentes documentos.
 
 ### 5.2. Estrutura dos casos
 
@@ -198,7 +186,9 @@ Cada caso principal deverá possuir:
 | `source_pages` | Páginas relacionadas às evidências |
 | `expected_facts` | Informações essenciais esperadas |
 
-As respostas e os contextos de referência deverão ser elaborados a partir dos documentos originais, mediante revisão humana.
+As respostas e os contextos de referência deverão ser elaborados a partir dos documentos originais, mediante revisão humana. A validação automatizada verifica a estrutura do dataset e a existência dos documentos e intervalos de páginas citados; ela não comprova a qualidade semântica das perguntas, referências, contextos ou evidências. Essa revisão permanece sob responsabilidade humana.
+
+O schema mantém `source_documents` e `source_pages` em listas separadas, sem associação explícita entre cada documento e suas páginas. A verificação automatizada pode confirmar que cada número de página existe em ao menos um dos documentos citados, mas não determina a qual documento a página pertence.
 
 Os dados de referência não poderão ser derivados exclusivamente das respostas produzidas pelo próprio sistema avaliado.
 
@@ -248,7 +238,7 @@ A implementação deverá utilizar as variantes de métricas compatíveis com os
 
 ### 5.5. Casos de avaliação negativa
 
-Além dos 25 casos principais, será criado um conjunto complementar de cinco perguntas sem resposta disponível na base documental.
+Além dos casos principais, será criado um conjunto complementar de pelo menos cinco perguntas sem resposta disponível na base documental.
 
 Esses casos deverão avaliar a capacidade do sistema de reconhecer a ausência de evidências suficientes, evitando respostas inventadas ou referências inexistentes.
 
@@ -273,7 +263,7 @@ Os experimentos somente poderão ser executados após a validação dessas condi
 
 ### 6.2. Execução dos experimentos
 
-Cada uma das 25 perguntas principais deverá ser executada nas três estratégias de recuperação.
+Cada caso principal válido deverá ser executado nas três estratégias de recuperação.
 
 Para cada execução:
 
@@ -322,7 +312,7 @@ A comparação principal deverá utilizar uma execução completa e válida de c
 
 ### 6.5. Avaliação dos casos negativos
 
-Os cinco casos negativos serão executados utilizando a estratégia híbrida como configuração principal.
+Todos os casos negativos (mínimo de cinco) serão executados utilizando a estratégia híbrida como configuração principal.
 
 Para cada caso, deverão ser registrados:
 
@@ -601,7 +591,7 @@ A avaliação deverá permitir execução controlada, evitando chamadas desneces
 
 A metodologia proposta apresenta algumas limitações:
 
-- O conjunto inicial de 25 perguntas é reduzido e representa uma avaliação exploratória.
+- O conjunto mínimo de 20 casos e o alvo recomendado de 25 representam uma avaliação exploratória.
 - As pontuações do RAGAS dependem da qualidade e consistência do modelo avaliador.
 - A geração por modelos remotos pode apresentar variações entre execuções.
 - Os resultados dependem da qualidade dos documentos e das respostas de referência.

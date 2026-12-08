@@ -20,7 +20,10 @@ def render_planning_interface(planning_service: PlanningService) -> None:
 
         if not planning_service.plan.confirmed_by_user:
             gaps = planning_service.plan.identify_gaps()
-            if not gaps:
+            essential_suggestions = planning_service.plan.essential_pending_suggestions()
+            if essential_suggestions:
+                st.warning("Resolva as sugestões essenciais antes de confirmar: " + "; ".join(essential_suggestions))
+            elif not gaps:
                 if st.button(
                     "Confirmar planejamento",
                     type="primary",

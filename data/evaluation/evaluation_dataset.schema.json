@@ -18,7 +18,7 @@
     },
     "main_cases": {
       "type": "array",
-      "description": "Casos principais utilizados na avaliação com RAGAS.",
+      "description": "Casos principais para RAGAS: mínimo obrigatório de 20; alvo recomendado de 25, buscando distribuição equilibrada entre cinco categorias sem cotas obrigatórias.",
       "minItems": 20,
       "items": {
         "$ref": "#/$defs/main_case"
@@ -26,7 +26,7 @@
     },
     "negative_cases": {
       "type": "array",
-      "description": "Casos complementares sem resposta disponível na base documental.",
+      "description": "Pelo menos cinco casos complementares sem resposta disponível na base documental, avaliados separadamente dos casos principais.",
       "minItems": 5,
       "items": {
         "$ref": "#/$defs/negative_case"

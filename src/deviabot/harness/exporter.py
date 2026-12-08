@@ -5,7 +5,8 @@ import re
 import zipfile
 
 from deviabot.core.exceptions import HarnessError
-from deviabot.harness.models import HARNESS_FILENAMES, HarnessBundle
+from deviabot.harness.models import HARNESS_FILENAMES, HarnessBundle, plan_fingerprint
+from deviabot.orchestration.planning_models import ProjectPlan
 
 
 def _safe_slug(name: str) -> str:
@@ -16,10 +17,18 @@ def _safe_slug(name: str) -> str:
 def export_harness_zip(
     bundle: HarnessBundle,
     output_dir: Path | str,
-    require_review_confirmation: bool = True,
+    current_plan: ProjectPlan,
 ) -> Path:
     """Export selected Harness documents to a clean ZIP archive."""
-    if require_review_confirmation and not bundle.reviewed_and_confirmed:
+    if bundle.invalidated or bundle.source_plan_fingerprint != plan_fingerprint(current_plan):
+        bundle.invalidated = True
+        bundle.reviewed_and_confirmed = False
+        raise HarnessError("O planejamento mudou. Gere novamente o Harness antes de exportar.")
+
+    if (
+        not bundle.reviewed_and_confirmed
+        or bundle.reviewed_documents_fingerprint != bundle.documents_fingerprint()
+    ):
         raise HarnessError(
             "Confirme a revisão dos documentos antes de exportar o Harness."
         )

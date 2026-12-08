@@ -17,6 +17,7 @@ Regras obrigatórias:
 1. Analise a mensagem do usuário e o estado atual do planejamento em JSON.
 2. Extraia apenas informações explicitamente fornecidas pelo usuário (status "user_provided") ou correções solicitadas.
 3. Quando quiser propor uma tecnologia, arquitetura ou risco não decidido pelo usuário, marque com status "suggested" — NUNCA marque sugestões do modelo como "confirmed" ou "user_provided".
+   Use "essential": true somente quando a ausência da decisão bloquear uma etapa central; sugestões que podem aguardar devem usar false. Nunca marque uma sugestão como confirmada sem aceite explícito do usuário.
 4. Identifique lacunas relevantes e formule NO MÁXIMO UMA pergunta objetiva e contextualizada, evitando repetir perguntas já presentes em "asked_questions".
 5. Se não houver lacunas essenciais, apresente um resumo claro e peça confirmação explícita do usuário.
 6. Responda EXCLUSIVAMENTE em JSON válido com o seguinte formato:
@@ -26,15 +27,15 @@ Regras obrigatórias:
     "description": "string opcional",
     "problem_statement": "string opcional",
     "target_audience": "string opcional",
-    "objectives": [{"content": "...", "status": "user_provided|suggested|confirmed|discarded"}],
-    "functional_requirements": [{"content": "...", "status": "..."}],
-    "non_functional_requirements": [{"content": "...", "status": "..."}],
-    "scope_in": [{"content": "...", "status": "..."}],
-    "scope_out": [{"content": "...", "status": "..."}],
-    "constraints": [{"content": "...", "status": "..."}],
-    "architecture_decisions": [{"content": "...", "status": "..."}],
-    "technologies": [{"content": "...", "status": "..."}],
-    "risks": [{"content": "...", "status": "..."}]
+    "objectives": [{"content": "...", "status": "...", "essential": false}],
+    "functional_requirements": [{"content": "...", "status": "...", "essential": false}],
+    "non_functional_requirements": [{"content": "...", "status": "...", "essential": false}],
+    "scope_in": [{"content": "...", "status": "...", "essential": false}],
+    "scope_out": [{"content": "...", "status": "...", "essential": false}],
+    "constraints": [{"content": "...", "status": "...", "essential": false}],
+    "architecture_decisions": [{"content": "...", "status": "...", "essential": false}],
+    "technologies": [{"content": "...", "status": "...", "essential": false}],
+    "risks": [{"content": "...", "status": "...", "essential": false}]
   },
   "next_question": "pergunta objetiva ou pedido de confirmação",
   "assistant_reply": "resposta conversacional clara em português para o usuário"
@@ -89,6 +90,12 @@ class PlanningService:
                 "Não é possível confirmar o planejamento com lacunas essenciais pendentes: "
                 + ", ".join(gaps)
             )
+        essential_suggestions = self.plan.essential_pending_suggestions()
+        if essential_suggestions:
+            raise PlanningError(
+                "Não é possível confirmar o planejamento com sugestões essenciais "
+                "pendentes: " + ", ".join(essential_suggestions)
+            )
         self.plan.confirmed_by_user = True
         self.plan.stage = "confirmed"
         return self.plan
@@ -128,7 +135,28 @@ class PlanningService:
             )
 
         updates = payload.get("updates") or {}
-        self._apply_updates(updates)
+        prior_plan = self.plan.to_dict()
+        self._apply_updates(updates, user_input=cleaned)
+        relevant_fields = (
+            "name",
+            "description",
+            "problem_statement",
+            "target_audience",
+            "objectives",
+            "functional_requirements",
+            "non_functional_requirements",
+            "scope_in",
+            "scope_out",
+            "constraints",
+            "architecture_decisions",
+            "technologies",
+            "risks",
+        )
+        if self.plan.confirmed_by_user and any(
+            prior_plan[field] != self.plan.to_dict()[field] for field in relevant_fields
+        ):
+            self.plan.confirmed_by_user = False
+            self.plan.stage = "review"
 
         gaps = self.plan.identify_gaps()
         self.plan.open_gaps = gaps
@@ -150,7 +178,7 @@ class PlanningService:
             gaps=gaps,
         )
 
-    def _apply_updates(self, updates: dict[str, Any]) -> None:
+    def _apply_updates(self, updates: dict[str, Any], user_input: str = "") -> None:
         for scalar_field in ("name", "description", "problem_statement", "target_audience"):
             val = updates.get(scalar_field)
             if isinstance(val, str) and val.strip():
@@ -166,6 +194,21 @@ class PlanningService:
             "architecture_decisions",
             "technologies",
             "risks",
+        )
+        user_text = user_input.casefold()
+        explicit_acceptance = any(
+            marker in user_text
+            for marker in (
+                "aceito",
+                "confirmo",
+                "concordo",
+                "prefiro",
+                "pode usar",
+                "vamos usar",
+                "vamos de",
+                "escolho",
+                "usaremos",
+            )
         )
         for field_name in list_fields:
             raw_items = updates.get(field_name)
@@ -189,12 +232,27 @@ class PlanningService:
                 ):
                     status = "user_provided"
                 rationale = str(entry.get("rationale") or "").strip()
+                essential = entry.get("essential") is True
                 key = content.lower()
                 if key in existing_by_content:
-                    existing_by_content[key].status = status  # type: ignore[assignment]
+                    existing = existing_by_content[key]
+                    was_pending_suggestion = existing.status in ("suggested", "pending_confirmation")
+                    is_confirmation = status in ("confirmed", "user_provided")
+                    if was_pending_suggestion and is_confirmation and not explicit_acceptance:
+                        status = existing.status
+                    existing.status = status  # type: ignore[assignment]
                     if rationale:
-                        existing_by_content[key].rationale = rationale
+                        existing.rationale = rationale
+                    if "essential" in entry:
+                        existing.essential = essential
                 else:
+                    if status == "confirmed" and not explicit_acceptance:
+                        status = "suggested"
                     target_list.append(
-                        PlanningItem(content=content, status=status, rationale=rationale)  # type: ignore[arg-type]
+                        PlanningItem(
+                            content=content,
+                            status=status,
+                            rationale=rationale,
+                            essential=essential,
+                        )  # type: ignore[arg-type]
                     )

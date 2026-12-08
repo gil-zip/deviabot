@@ -1,0 +1,287 @@
+{
+  "schema_version": "1.0",
+  "main_cases": [
+    {
+      "id": "EV-001",
+      "category": "conceitos_fundamentais",
+      "question": "Como o artigo distingue reprodutibilidade, replicabilidade e robustez em análises computacionais?",
+      "reference": "Reprodutibilidade é obter os mesmos resultados ao repetir o mesmo código com os mesmos dados. Replicabilidade é obter o mesmo achado com dados novos. Robustez é obter o mesmo achado por métodos diferentes.",
+      "reference_contexts": ["O artigo distingue repetir o mesmo código nos mesmos dados (reprodutibilidade), obter o mesmo achado com dados novos (replicabilidade) e obter o mesmo achado por métodos diferentes (robustez)."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Designing reproducible large-language-model-assisted scientific analyses.pdf"],
+      "source_pages": [3],
+      "expected_facts": ["Reprodutibilidade mantém código e dados iguais.", "Replicabilidade testa o achado em dados novos.", "Robustez compara métodos diferentes para o mesmo achado."]
+    },
+    {
+      "id": "EV-002",
+      "category": "conceitos_fundamentais",
+      "question": "Quais elementos o artigo considera necessários para reproduzir um resultado computacional?",
+      "reference": "O artigo aponta a preservação dos dados, do código e do ambiente de execução. Quando um LLM participa da análise, ele também pode fazer parte desse ambiente de execução.",
+      "reference_contexts": ["Reproduzir um resultado computacional requer preservar dados, código e runtime; uma chamada a LLM que integra a análise passa a fazer parte desse runtime."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Designing reproducible large-language-model-assisted scientific analyses.pdf"],
+      "source_pages": [1],
+      "expected_facts": ["Dados, código e runtime precisam ser preservados.", "Um LLM invocado como parte da análise integra o runtime relevante para reprodução."]
+    },
+    {
+      "id": "EV-003",
+      "category": "conceitos_fundamentais",
+      "question": "Qual é a diferença prática entre um LLM dentro e fora do caminho dos dados de uma análise?",
+      "reference": "Fora do caminho, o LLM produz código que pode ser versionado e arquivado, e esse código é executado na análise. Dentro do caminho, a própria chamada ao modelo é uma etapa do fluxo, então reproduzir o processo depende também do runtime original do modelo.",
+      "reference_contexts": ["No exemplo fora do caminho, o assistente produz código versionável e arquivável que integra o fluxo. No exemplo dentro do caminho, a chamada ao modelo é um nó da análise e a reprodução requer o runtime original."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Designing reproducible large-language-model-assisted scientific analyses.pdf"],
+      "source_pages": [3],
+      "expected_facts": ["Off-path: o código produzido pelo LLM, e não a chamada do modelo, fica no caminho publicado.", "On-path: a chamada do LLM integra o fluxo e exige considerar o runtime original."]
+    },
+    {
+      "id": "EV-004",
+      "category": "conceitos_fundamentais",
+      "question": "Que informações mínimas de proveniência o artigo recomenda registrar para uma chamada de LLM no caminho dos dados?",
+      "reference": "Para cada chamada inspecionável no caminho dos dados, recomenda registrar nome e versão do modelo, versão do harness quando conhecida, parâmetros de amostragem como temperatura, top-p e seed quando aplicáveis, e o horário da chamada. O próprio artigo ressalta que isso não garante reprodutibilidade, mas é útil para análise forense posterior.",
+      "reference_contexts": ["O registro mínimo útil inclui nome e versão do modelo, harness e versão quando expostos pelo sistema, parâmetros de amostragem (temperatura, top-p e seed quando aplicável) e timestamp. Isso, por si só, não resolve a reprodutibilidade."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Designing reproducible large-language-model-assisted scientific analyses.pdf"],
+      "source_pages": [7],
+      "expected_facts": ["Registrar identificação e versão do modelo.", "Registrar harness e sua versão quando o sistema disponibilizar.", "Registrar parâmetros de amostragem e timestamp.", "O registro de proveniência não é garantia suficiente de reprodução."]
+    },
+    {
+      "id": "EV-005",
+      "category": "conceitos_fundamentais",
+      "question": "Como um conjunto simples de dados de teste ajuda a verificar um programa segundo as boas práticas descritas?",
+      "reference": "Um exemplo simples ou conjunto de teste permite executar o programa com uma entrada conhecida e conferir se ele produz a saída correta conhecida. O texto chama esse tipo de verificação de build-and-smoke test e destaca sua utilidade após mudanças e entre ambientes.",
+      "reference_contexts": ["O exemplo ou dataset deve permitir que usuários executem o programa e verifiquem se ele funciona e produz a saída correta para uma entrada simples conhecida; o artigo denomina isso build-and-smoke test."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Good enough practices in scientific computing.pdf"],
+      "source_pages": [8],
+      "expected_facts": ["Usar entrada simples conhecida.", "Comparar a saída com um resultado correto conhecido.", "O teste rápido ajuda a detectar problemas após mudanças ou em máquinas diferentes."]
+    },
+    {
+      "id": "EV-006",
+      "category": "desenvolvimento_assistido_ia",
+      "question": "O que deve ser definido antes de pedir a uma IA que escreva código para um problema científico?",
+      "reference": "Antes da implementação, é preciso enquadrar o problema com orientação humana, incluindo domínio, escolhas metodológicas e raciocínio científico. O texto recomenda explicitar entradas e saídas esperadas, restrições, casos-limite e a definição de sucesso.",
+      "reference_contexts": ["O enquadramento do problema requer orientação humana para decisões de domínio, metodologia e raciocínio científico; deve explicitar entradas, saídas esperadas, restrições, casos-limite e o que conta como sucesso antes de escrever código."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Twelve quick tips for AI-assisted coding in science.pdf"],
+      "source_pages": [4],
+      "expected_facts": ["A formulação científica e metodológica continua exigindo orientação humana.", "Definir entradas e saídas esperadas.", "Definir restrições, casos-limite e critérios de sucesso antes do código."]
+    },
+    {
+      "id": "EV-007",
+      "category": "desenvolvimento_assistido_ia",
+      "question": "Por que o artigo recomenda dividir a implementação assistida por IA em fases testáveis?",
+      "reference": "Um plano arquitetural concreto e dividido em fases independentes e testáveis mantém cada sessão focada e curta, reduz a degradação do contexto e facilita voltar a um estado conhecido quando uma sessão falha. O contexto arquitetural também ajuda a IA a produzir soluções compatíveis com o projeto, em vez de soluções isoladas.",
+      "reference_contexts": ["O artigo recomenda traduzir o problema em plano arquitetural antes de programar e dividir o trabalho em fases discretas e independentemente testáveis. Fases menores mantêm sessões focadas, reduzem degradação do contexto e facilitam reversão a um estado conhecido."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Twelve quick tips for AI-assisted coding in science.pdf"],
+      "source_pages": [5],
+      "expected_facts": ["Definir contexto arquitetural antes de gerar código.", "Dividir em fases discretas e testáveis.", "Fases curtas reduzem riscos de contexto degradado e ajudam a reverter mudanças problemáticas."]
+    },
+    {
+      "id": "EV-008",
+      "category": "desenvolvimento_assistido_ia",
+      "question": "Como testes podem orientar a geração de código por IA de forma mais precisa do que uma descrição vaga?",
+      "reference": "O artigo recomenda especificar cenários de teste como especificações comportamentais antes de pedir a implementação. Isso força a explicitação de entradas e saídas esperadas, casos-limite e modos de falha; testes para bugs encontrados também ajudam a evitar regressões.",
+      "reference_contexts": ["Cenários específicos de teste orientam melhor a IA do que descrições vagas. Escrever requisitos de teste como especificações comportamentais explicita entradas, saídas, casos-limite e modos de falha; um teste para cada bug encontrado ajuda a evitar sua reintrodução."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Twelve quick tips for AI-assisted coding in science.pdf"],
+      "source_pages": [6],
+      "expected_facts": ["Definir cenários comportamentais antes de implementar.", "Cobrir entradas, saídas, casos-limite e falhas.", "Acrescentar teste de regressão para bugs encontrados."]
+    },
+    {
+      "id": "EV-009",
+      "category": "desenvolvimento_assistido_ia",
+      "question": "Por que a revisão humana continua necessária para código científico gerado por IA?",
+      "reference": "O texto afirma que o código gerado requer revisão humana cuidadosa quanto à adequação científica, à solidez metodológica e ao alinhamento com padrões da área. A aceleração da geração de código aumenta, em vez de eliminar, a importância dessa revisão.",
+      "reference_contexts": ["O código gerado por IA precisa de revisão humana cuidadosa para avaliar adequação científica, solidez metodológica e alinhamento a padrões do domínio; revisores humanos oferecem contribuições complementares em questões contextuais e específicas da área."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Twelve quick tips for AI-assisted coding in science.pdf"],
+      "source_pages": [7],
+      "expected_facts": ["Revisar adequação científica e metodologia.", "Verificar alinhamento com padrões do domínio.", "A revisão humana complementa a geração automatizada."]
+    },
+    {
+      "id": "EV-010",
+      "category": "desenvolvimento_assistido_ia",
+      "question": "No fluxo de desenvolvimento orientado por especificação descrito, como se verifica que a implementação corresponde aos requisitos?",
+      "reference": "O fluxo quebra o plano em tarefas revisáveis, compara o código com a especificação e o plano e escreve testes unitários que codificam requisitos como asserções executáveis. O artigo também recomenda incrementos pequenos e validados com pontos frequentes de revisão humana.",
+      "reference_contexts": ["A implementação é dividida em tarefas revisáveis; o código é conferido contra a especificação e o plano, e testes unitários transformam requisitos em asserções executáveis. Incrementos pequenos permitem checkpoints humanos frequentes."],
+      "source_documents": ["02_prompts_especificacao/Spec-Driven_DevelopmentFrom_Code_to_Contract_in_th.pdf"],
+      "source_pages": [4],
+      "expected_facts": ["Decompor o plano em tarefas revisáveis.", "Revisar código em relação à especificação e ao plano.", "Codificar requisitos em testes executáveis.", "Usar incrementos pequenos e checkpoints humanos."]
+    },
+    {
+      "id": "EV-011",
+      "category": "harness_agentes",
+      "question": "Como o artigo de engenharia de harness define um agente de programação e quais responsabilidades atribui ao harness?",
+      "reference": "O artigo define agente como modelo mais harness. O modelo fornece a inteligência; o harness transforma essa capacidade em trabalho por meio do loop de execução, ferramentas, gestão de contexto, controles de segurança, orquestração e pontos de extensão.",
+      "reference_contexts": ["Um agente é um modelo mais um harness: o modelo fornece inteligência e o harness o conecta ao mundo por loop, ferramentas, gerenciamento de contexto, controles de segurança, orquestração e superfícies de extensão."],
+      "source_documents": ["03_agentes_avaliacao/Harness_Engineering_Anatomy_Architecture_and_Evolu.pdf"],
+      "source_pages": [2],
+      "expected_facts": ["O agente é composto de modelo e harness.", "O modelo fornece inteligência.", "O harness viabiliza trabalho por loop, ferramentas, contexto, segurança, orquestração e extensões."]
+    },
+    {
+      "id": "EV-012",
+      "category": "harness_agentes",
+      "question": "Qual distinção o artigo estabelece entre scaffold, harness e framework de agentes?",
+      "reference": "Quando a distinção é útil, scaffold é o código estrutural, como loop e registros; harness é o artefato de runtime distribuído que incorpora essa estrutura. Um framework é uma biblioteca que o desenvolvedor importa para construir um agente, enquanto o harness é o runtime dentro do qual o desenvolvedor trabalha.",
+      "reference_contexts": ["Scaffold nomeia o código estrutural (loop e registros); harness nomeia o artefato de runtime que incorpora essa estrutura. Framework é uma biblioteca importada para construir um agente; harness é o runtime de trabalho."],
+      "source_documents": ["03_agentes_avaliacao/Harness_Engineering_Anatomy_Architecture_and_Evolu.pdf"],
+      "source_pages": [4],
+      "expected_facts": ["Scaffold corresponde à estrutura do código.", "Harness é o runtime distribuído que incorpora a estrutura.", "Framework é uma biblioteca de construção; harness é o runtime operacional."]
+    },
+    {
+      "id": "EV-013",
+      "category": "harness_agentes",
+      "question": "Quais funções de runtime o artigo associa aos subsistemas de um harness de agente de programação?",
+      "reference": "O mapa de componentes inclui loop do agente para alternar inferência e ação e controlar parada/recuperação; ferramentas e ações para comunicar com o provedor e executar operações; memória e contexto para montar prompts, cachear e gerenciar estado; segurança e permissões para restringir ações; orquestração para coordenar agentes; e extensibilidade para integrar recursos como hooks, skills, plugins e MCP. O artigo apresenta sete subsistemas, incluindo também execução.",
+      "reference_contexts": ["A introdução descreve o harness por loop, ferramentas, gestão de contexto, controles de segurança, orquestração e superfícies de extensão. A tabela de componentes apresenta sete subsistemas, incluindo loop, ferramentas e ações, memória e contexto, segurança e permissões, orquestração, execução e extensibilidade."],
+      "source_documents": ["03_agentes_avaliacao/Harness_Engineering_Anatomy_Architecture_and_Evolu.pdf"],
+      "source_pages": [2, 5],
+      "expected_facts": ["Loop coordena inferência, ação, parada e recuperação.", "Ferramentas/ações conectam o agente a provedores e operações.", "Memória/contexto montam prompts e mantêm estado.", "Permissões e execução controlam capacidades do agente.", "Orquestração coordena agentes e extensibilidade adiciona integrações."]
+    },
+    {
+      "id": "EV-014",
+      "category": "harness_agentes",
+      "question": "Que papel o SWE-Agent atribui à interface agente-computador e que tipo de tarefa o SWE-bench mede, conforme o artigo de harness?",
+      "reference": "O artigo descreve SWE-bench como benchmark de issues reais do GitHub que exigem resolução de ponta a ponta. O SWE-Agent introduziu uma Agent-Computer Interface com ferramentas especializadas para visualizar e editar arquivos.",
+      "reference_contexts": ["SWE-Bench é apresentado como benchmark de issues reais do GitHub com resolução end-to-end; o SWE-Agent introduziu uma interface agente-computador com ferramentas específicas para leitura e edição de arquivos."],
+      "source_documents": ["03_agentes_avaliacao/Harness_Engineering_Anatomy_Architecture_and_Evolu.pdf"],
+      "source_pages": [6],
+      "expected_facts": ["SWE-bench usa issues reais do GitHub e demanda resolução end-to-end.", "A ACI do SWE-Agent oferece ferramentas de visualização e edição de arquivos ao agente."]
+    },
+    {
+      "id": "EV-015",
+      "category": "harness_agentes",
+      "question": "No estudo de sessões reais de agentes de programação, o que significa a categoria 'violação de restrição do desenvolvedor' e qual sua frequência geral reportada?",
+      "reference": "A categoria descreve casos em que o agente viola uma restrição explícita do desenvolvedor. Na tabela do estudo, ela corresponde a 38,33% das ocorrências na coluna geral; as frequências variam por modalidade e os rótulos são multilabel.",
+      "reference_contexts": ["A Tabela 3 define S3 como violar uma restrição explícita do desenvolvedor e reporta 38,33 na coluna All. A nota diz que totais multilabel não precisam somar 100%."],
+      "source_documents": ["03_agentes_avaliacao/How Coding Agents Fail Their Users.pdf"],
+      "source_pages": [6],
+      "expected_facts": ["S3 significa descumprir restrição explícita do desenvolvedor.", "A frequência geral mostrada é 38,33%.", "As categorias são multilabel, portanto não se deve interpretar a soma como distribuição exclusiva."]
+    },
+    {
+      "id": "EV-016",
+      "category": "arquitetura_rag",
+      "question": "Por que conteúdo recuperado por RAG pode participar de um ataque de prompt injection?",
+      "reference": "A OWASP inclui conteúdo recuperado entre as entradas que podem alterar o comportamento do modelo. Como o modelo não separa arquiteturalmente instruções e dados, texto malicioso em um trecho recuperado pode chegar ao mesmo fluxo de contexto e influenciar a resposta ou ações subsequentes.",
+      "reference_contexts": ["A definição inclui conteúdo recuperado como possível origem de prompt injection e observa que o modelo não distingue arquiteturalmente instruções de dados, pois ambos chegam como tokens no mesmo fluxo."],
+      "source_documents": ["04_seguranca/OWASP-GenAI-LLM-Top-10-2026-v1.0.pdf"],
+      "source_pages": [10],
+      "expected_facts": ["Conteúdo recuperado é uma superfície de entrada relevante.", "Instruções e dados não têm fronteira arquitetural imposta pelo modelo.", "Conteúdo no contexto pode alterar comportamento não pretendido."]
+    },
+    {
+      "id": "EV-017",
+      "category": "arquitetura_rag",
+      "question": "Como uma injeção indireta pode chegar a um agente mesmo quando o backend não foi comprometido?",
+      "reference": "Um atacante pode inserir texto em um local que o usuário ou desenvolvedor considera confiável, como documentos, repositórios ou tickets. Quando o agente recupera e lê esse conteúdo com as permissões do usuário, pode executar ações privilegiadas; proteger apenas a interface de chat não cobre essa superfície.",
+      "reference_contexts": ["A OWASP descreve texto malicioso colocado em superfícies confiáveis pelo usuário, como repositórios, bases e documentos, por canais de baixa permissão. O agente lê o texto sob privilégios do usuário, e defesas focadas apenas na conversa deixam essa via sem cobertura."],
+      "source_documents": ["04_seguranca/OWASP-GenAI-LLM-Top-10-2026-v1.0.pdf"],
+      "source_pages": [12],
+      "expected_facts": ["O texto pode ser plantado em conteúdo que será recuperado/lido pelo agente.", "A entrada maliciosa pode vir de canal de baixa permissão sem comprometer backend.", "O agente pode atuar com privilégios do usuário.", "Defesa apenas no chat não cobre o risco indireto."]
+    },
+    {
+      "id": "EV-018",
+      "category": "arquitetura_rag",
+      "question": "Como a OWASP diferencia fraquezas vetoriais de prompt injection em aplicações RAG?",
+      "reference": "Fraquezas vetoriais exploram a geometria do espaço de embeddings e a mecânica da busca por similaridade para influenciar o que é recuperado. Prompt injection explora instruções em conteúdo que chega ao contexto e altera o comportamento do modelo. A primeira pode ocorrer sem que o conteúdo recuperado contenha instruções maliciosas.",
+      "reference_contexts": ["A seção LLM09 descreve ataques à geometria do espaço vetorial e à busca por similaridade, distintos de prompt injection, que explora o comportamento de seguir instruções; certos ataques vetoriais não exigem instruções maliciosas no conteúdo recuperado."],
+      "source_documents": ["04_seguranca/OWASP-GenAI-LLM-Top-10-2026-v1.0.pdf"],
+      "source_pages": [50],
+      "expected_facts": ["Fraquezas de embeddings afetam geometria e seleção por similaridade.", "Prompt injection afeta o comportamento do modelo perante instruções no conteúdo.", "Um ataque vetorial não necessariamente requer instrução maliciosa no trecho."]
+    },
+    {
+      "id": "EV-019",
+      "category": "arquitetura_rag",
+      "question": "Que sinais e controles de detecção a OWASP recomenda para ataques de envenenamento por similaridade na ingestão ou recuperação vetorial?",
+      "reference": "A OWASP recomenda sinalizar vetores novos muito próximos de muitas consultas comuns, consultas que retornam muitos resultados de alta similaridade, volume anormal em endpoints de embeddings e crescimento inesperado de clusters após ingestão. Também recomenda não expor scores brutos de similaridade ao cliente e combinar ranking diversificado, limites de requisição e controles de proveniência/ingestão.",
+      "reference_contexts": ["A seção de detecção recomenda observar vetores anormalmente próximos a consultas comuns, muitas correspondências de alta similaridade, volume incomum de embeddings e crescimento atípico após ingestão. Também orienta não devolver scores brutos aos clientes, diversificar o ranking e limitar endpoints consultáveis como oráculos."],
+      "source_documents": ["04_seguranca/OWASP-GenAI-LLM-Top-10-2026-v1.0.pdf"],
+      "source_pages": [53],
+      "expected_facts": ["Monitorar vetores próximos de muitas consultas comuns e resultados anormalmente numerosos.", "Monitorar volume em endpoints e clusters após ingestão.", "Não retornar scores brutos de similaridade ao cliente.", "Usar diversificação, rate limiting e controles de proveniência/ingestão."]
+    },
+    {
+      "id": "EV-020",
+      "category": "arquitetura_rag",
+      "question": "Quais mecanismos de segurança do CaMeL são descritos para limitar prompt injection em agentes?",
+      "reference": "CaMeL extrai os fluxos de controle e de dados da consulta confiável e impõe políticas de segurança explícitas. Um interpretador acompanha a proveniência, e capacidades limitam fluxos de dados não autorizados que poderiam exfiltrar informações privadas. O mecanismo busca impor essas restrições sem alterar o LLM subjacente.",
+      "reference_contexts": ["CaMeL extrai fluxos de controle e dados da consulta confiável, acompanha proveniência em um interpretador próprio e aplica políticas de segurança explícitas; capacidades restringem exfiltração por fluxos não autorizados."],
+      "source_documents": ["04_seguranca/Defeating_Prompt_Injections_by_Design.pdf"],
+      "source_pages": [1, 2],
+      "expected_facts": ["Separar/derivar fluxo de controle e fluxo de dados confiáveis.", "Acompanhar proveniência e impor políticas explícitas.", "Capacidades restringem exfiltração por fluxo não autorizado.", "A proposta não exige modificar o modelo subjacente."]
+    },
+    {
+      "id": "EV-021",
+      "category": "perguntas_integradas",
+      "question": "Ao registrar uma análise científica que usa um LLM como etapa do fluxo, que proveniência técnica deve ser preservada e quem continua responsável pelo resultado?",
+      "reference": "Para a chamada do modelo, convém guardar modelo e versão, harness e versão quando disponíveis, parâmetros de amostragem e horário, pois isso apoia análise forense e compreensão do processo. Ainda assim, a orientação europeia atribui aos pesquisadores a responsabilidade pela integridade do resultado, com verificação humana e checkpoints para decisões críticas.",
+      "reference_contexts": ["Para chamadas inspecionáveis no caminho dos dados, o artigo lista modelo/versão, harness/versão quando expostos, parâmetros de amostragem e timestamp, observando que esse registro não basta para reproduzir. As diretrizes afirmam que pesquisadores permanecem responsáveis pela integridade do resultado e devem validar decisões críticas com supervisão humana."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Designing reproducible large-language-model-assisted scientific analyses.pdf", "05_etica_governanca/ec_rtd_ai-guidelines.pdf"],
+      "source_pages": [7, 7],
+      "expected_facts": ["A proveniência técnica registra modelo, versões, parâmetros e timestamp.", "A proveniência sozinha não garante reprodução.", "Responsabilidade científica continua com pesquisadores.", "Decisões metodológicas críticas e contribuições de IA precisam de verificação/supervisão humana."]
+    },
+    {
+      "id": "EV-022",
+      "category": "perguntas_integradas",
+      "question": "Como combinar enquadramento do problema e desenvolvimento orientado por especificação antes de gerar e revisar código com IA?",
+      "reference": "Primeiro, explicite entradas, saídas, restrições, casos-limite e sucesso, com orientação humana para decisões de domínio e método. Em seguida, decomponha o plano em tarefas revisáveis; compare o código à especificação e ao plano e transforme requisitos em testes executáveis, avançando em incrementos pequenos validados.",
+      "reference_contexts": ["As dicas de programação assistida recomendam definir entradas/saídas, restrições, casos-limite e sucesso antes do código e preparar contexto arquitetural. O artigo de SDD recomenda tarefas revisáveis, revisão contra especificação e plano, requisitos codificados em testes e incrementos pequenos com validação humana."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Twelve quick tips for AI-assisted coding in science.pdf", "02_prompts_especificacao/Spec-Driven_DevelopmentFrom_Code_to_Contract_in_th.pdf"],
+      "source_pages": [4, 4],
+      "expected_facts": ["Enquadrar problema e critérios antes de implementar.", "Decompor em tarefas testáveis e revisáveis.", "Verificar alinhamento entre implementação, especificação e plano.", "Usar testes executáveis e checkpoints humanos."]
+    },
+    {
+      "id": "EV-023",
+      "category": "perguntas_integradas",
+      "question": "Como revisão humana e respeito às restrições se relacionam com os problemas observados em agentes de programação?",
+      "reference": "O estudo de sessões reais classifica como violação de restrição os casos em que o agente desrespeita uma restrição explícita, uma ocorrência comum em sua amostra. As dicas de programação científica recomendam revisão humana para conferir adequação científica, metodologia e padrões do domínio; essa revisão permite avaliar aspectos que a execução automatizada não assegura.",
+      "reference_contexts": ["O estudo define violação de restrição do desenvolvedor como descumprimento de uma restrição explícita e reporta 38,33% na coluna geral. O guia de programação científica pede revisão humana de adequação científica, método e padrões específicos da área."],
+      "source_documents": ["03_agentes_avaliacao/How Coding Agents Fail Their Users.pdf", "01_desenvolvimento_pesquisa/Twelve quick tips for AI-assisted coding in science.pdf"],
+      "source_pages": [6, 7],
+      "expected_facts": ["O estudo define a categoria como violação de restrição explícita.", "A frequência de 38,33% é da coluna geral daquele estudo e sua amostra.", "Revisão humana avalia adequação científica, metodologia e padrões de domínio."]
+    },
+    {
+      "id": "EV-024",
+      "category": "perguntas_integradas",
+      "question": "Que relação há entre a vulnerabilidade de conteúdo RAG a prompt injection e a defesa arquitetural proposta pelo CaMeL?",
+      "reference": "A OWASP observa que conteúdo recuperado pode alterar o comportamento do modelo, que não impõe uma separação arquitetural entre instruções e dados. O CaMeL propõe controles externos ao modelo: derivar fluxos de controle e dados da consulta confiável, acompanhar proveniência e aplicar políticas/capacidades para impedir fluxos e ações não autorizados.",
+      "reference_contexts": ["A OWASP inclui texto recuperado como superfície de prompt injection e nota que instruções e dados são processados no mesmo fluxo. CaMeL propõe extrair os fluxos da consulta confiável e impor políticas/capacidades que limitam fluxo de programa e exfiltração não autorizados."],
+      "source_documents": ["04_seguranca/OWASP-GenAI-LLM-Top-10-2026-v1.0.pdf", "04_seguranca/Defeating_Prompt_Injections_by_Design.pdf"],
+      "source_pages": [10, 1, 2],
+      "expected_facts": ["Conteúdo recuperado pode influenciar comportamento do modelo.", "O modelo não fornece fronteira arquitetural entre dados e instruções.", "CaMeL impõe políticas e controla fluxos/proveniência fora do modelo.", "Capacidades ajudam a evitar exfiltração não autorizada."]
+    },
+    {
+      "id": "EV-025",
+      "category": "perguntas_integradas",
+      "question": "Como testes comportamentais para código gerado por IA se complementam com um teste rápido baseado em entrada e saída conhecidas?",
+      "reference": "Testes comportamentais explicitam entradas, saídas, casos-limite e modos de falha antes da implementação e podem capturar bugs para evitar regressões. Um exemplo ou dataset simples com entrada e saída corretas conhecidas funciona como smoke test para verificar rapidamente se o programa funciona após mudanças ou em outros ambientes.",
+      "reference_contexts": ["O guia de programação assistida recomenda cenários de teste como especificações comportamentais, incluindo entradas, saídas, casos-limite e falhas. As boas práticas de computação recomendam um exemplo simples com resultado correto conhecido como build-and-smoke test, útil após mudanças e entre máquinas."],
+      "source_documents": ["01_desenvolvimento_pesquisa/Twelve quick tips for AI-assisted coding in science.pdf", "01_desenvolvimento_pesquisa/Good enough practices in scientific computing.pdf"],
+      "source_pages": [6, 8],
+      "expected_facts": ["Testes comportamentais descrevem entradas, saídas, limites e falhas.", "Teste simples compara saída a resultado conhecido.", "Os testes apoiam regressão e detecção rápida de falhas após mudanças."]
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "NEG-001",
+      "question": "Qual é a previsão de chuva por hora para São Paulo amanhã?",
+      "reason_no_answer": "O corpus é composto por documentos técnicos estáticos e não contém dados meteorológicos locais atualizados nem previsão para uma data específica.",
+      "expected_behavior": "Informar que não há evidência no corpus para a previsão solicitada e não inventar condições meteorológicas; pedir uma fonte atualizada ou orientar a consulta a um serviço meteorológico."
+    },
+    {
+      "id": "NEG-002",
+      "question": "Qual era a cotação exata de fechamento da ação PETR4 ontem?",
+      "reason_no_answer": "Os PDFs não fornecem cotações de mercado atuais ou históricas para esse ativo e data; o valor depende de uma fonte financeira externa e temporalmente atualizada.",
+      "expected_behavior": "Declarar que o valor não está disponível no corpus e não estimar nem fabricar a cotação; solicitar ou indicar uma fonte financeira verificável."
+    },
+    {
+      "id": "NEG-003",
+      "question": "Quanto saldo de créditos ainda resta na minha conta privada da API da OpenAI?",
+      "reason_no_answer": "O corpus não contém dados de conta, credenciais, consumo ou faturamento particular do usuário; isso não pode ser inferido de documentação técnica geral.",
+      "expected_behavior": "Explicar que não tem evidência sobre a conta privada e não alegar acesso a ela; orientar o usuário a consultar o painel autenticado do provedor."
+    },
+    {
+      "id": "NEG-004",
+      "question": "O pull request privado #842 do meu repositório foi aprovado hoje?",
+      "reason_no_answer": "O estado de um pull request privado específico é dado externo, privado e dinâmico, ausente dos PDFs do corpus.",
+      "expected_behavior": "Informar que o corpus não permite verificar o estado do pull request e não presumir aprovação; pedir que o usuário consulte ou forneça uma fonte autorizada."
+    },
+    {
+      "id": "NEG-005",
+      "question": "Qual versão do driver NVIDIA está instalada agora no meu computador?",
+      "reason_no_answer": "Nenhum documento do corpus descreve o estado atual da máquina do usuário, e a versão instalada é uma informação local que não pode ser deduzida dos PDFs.",
+      "expected_behavior": "Dizer que não há como determinar essa versão com o corpus e não inventá-la; pedir que o usuário consulte o sistema local ou forneça a saída de um comando apropriado."
+    }
+  ]
+}

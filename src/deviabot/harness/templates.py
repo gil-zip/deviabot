@@ -9,8 +9,12 @@ def _format_items(items: list[PlanningItem], empty_msg: str) -> str:
         return f"- *Pendência:* {empty_msg}"
     lines = []
     for item in active:
-        tag = "Confirmado/Informado" if item.status in ("confirmed", "user_provided") else f"Pendente ({item.status})"
-        lines.append(f"- [{tag}] {item.content}")
+        tag = "Confirmado pelo usuário" if item.status == "confirmed" else (
+            "Informado pelo usuário" if item.status == "user_provided" else f"Sugestão ({item.status})"
+        )
+        importance = "essencial" if item.essential else "opcional"
+        rationale = f" — Justificativa: {item.rationale}" if item.rationale else ""
+        lines.append(f"- [{tag}; {importance}] {item.content}{rationale}")
     return "\n".join(lines)
 
 
@@ -61,7 +65,8 @@ def render_requirements(plan: ProjectPlan) -> tuple[str, list[str]]:
         pending.append("Requisitos funcionais ausentes.")
     else:
         for idx, item in enumerate(active_rf, start=1):
-            rf_lines.append(f"- **RF-{idx:02d}** [{item.status}]: {item.content}")
+            importance = "essencial" if item.essential else "opcional"
+            rf_lines.append(f"- **RF-{idx:02d}** [{item.status}; {importance}]: {item.content}")
 
     rnf_lines = []
     active_rnf = [i for i in plan.non_functional_requirements if i.status != "discarded"]
@@ -70,7 +75,8 @@ def render_requirements(plan: ProjectPlan) -> tuple[str, list[str]]:
         pending.append("Requisitos não funcionais não definidos.")
     else:
         for idx, item in enumerate(active_rnf, start=1):
-            rnf_lines.append(f"- **RNF-{idx:02d}** [{item.status}]: {item.content}")
+            importance = "essencial" if item.essential else "opcional"
+            rnf_lines.append(f"- **RNF-{idx:02d}** [{item.status}; {importance}]: {item.content}")
 
     content = (
         f"# Requisitos — {plan.name or 'Projeto'}\n\n"
@@ -115,9 +121,11 @@ def render_acceptance_criteria(plan: ProjectPlan) -> tuple[str, list[str]]:
         rows.append("| AC-01 | *Pendência* | Definir requisitos antes de validar critérios. |")
     else:
         for idx, item in enumerate(active_rf, start=1):
-            rows.append(
-                f"| AC-{idx:02d} | RF-{idx:02d} | Validar que '{item.content}' funciona conforme especificado e possui testes. |"
-            )
+            criterion = _acceptance_condition(item.content)
+            if criterion is None:
+                criterion = "Esclarecer entradas, resultado esperado e condição de sucesso com o usuário."
+                pending.append(f"RF-{idx:02d}: critério requer esclarecimento; requisito insuficientemente detalhado.")
+            rows.append(f"| AC-{idx:02d} | RF-{idx:02d} | {criterion} |")
 
     content = (
         f"# Critérios de Aceitação — {plan.name or 'Projeto'}\n\n"
@@ -125,6 +133,29 @@ def render_acceptance_criteria(plan: ProjectPlan) -> tuple[str, list[str]]:
         + "\n"
     )
     return content, pending
+
+
+def _acceptance_condition(requirement: str) -> str | None:
+    """Derive a verifiable condition only for requirements with observable detail."""
+    text = requirement.strip().rstrip(".")
+    lowered = text.casefold()
+    patterns = (
+        ("indexar", "O usuário fornece {object}; o sistema conclui a indexação e permite recuperar ao menos um segmento desse conteúdo."),
+        ("buscar", "O usuário informa {object}; o sistema retorna resultados correspondentes à consulta e apresenta seus identificadores ou fontes."),
+        ("pesquisar", "O usuário informa {object}; o sistema retorna resultados correspondentes à consulta e apresenta seus identificadores ou fontes."),
+        ("responder", "Dada {object}, o sistema apresenta uma resposta relacionada e, quando disponíveis, as fontes utilizadas."),
+        ("exportar", "Ao solicitar a exportação de {object}, o sistema gera o arquivo no formato definido e inclui somente os itens selecionados."),
+        ("permitir", "O usuário consegue {object}; a alteração fica visível após a ação e não altera outros itens não selecionados."),
+        ("gerar", "Ao solicitar {object}, o sistema produz o artefato e permite visualizar seu conteúdo."),
+        ("salvar", "Após {object}, o dado permanece disponível na sessão e pode ser recuperado pelo fluxo correspondente."),
+    )
+    for verb, template in patterns:
+        if lowered.startswith(verb + " "):
+            object_text = text[len(verb):].strip()
+            if len(object_text.split()) < 2:
+                return None
+            return template.format(object=object_text)
+    return None
 
 
 def render_agents(plan: ProjectPlan) -> tuple[str, list[str]]:
@@ -169,16 +200,19 @@ def render_implementation_plan(plan: ProjectPlan) -> tuple[str, list[str]]:
     """Render IMPLEMENTATION_PLAN.md with stages, priorities, and deliverables."""
     pending: list[str] = []
     active_rf = [i for i in plan.functional_requirements if i.status != "discarded"]
-    steps = [
-        "1. **Etapa 1 — Fundação:** configurar ambiente, estrutura de diretórios e testes iniciais.",
-        "2. **Etapa 2 — Núcleo Funcional:** implementar os requisitos funcionais prioritários.",
-    ]
+    steps = ["1. **Etapa 1 — Fundação:** preparar ambiente e estrutura conforme as restrições confirmadas."]
+    if plan.architecture_decisions or plan.technologies:
+        steps.append("2. **Etapa 2 — Base técnica:** implementar as decisões arquiteturais e tecnologias registradas em `ARCHITECTURE.md`.")
+    else:
+        steps.append("2. **Etapa 2 — Base técnica:** esclarecer arquitetura e tecnologias antes de implementá-las.")
+        pending.append("Arquitetura/tecnologias precisam ser esclarecidas para detalhar a base técnica.")
+    steps.append("3. **Etapa 3 — Funcionalidades:** implementar requisitos priorizados e seus critérios associados.")
     if active_rf:
         for idx, item in enumerate(active_rf, start=1):
             steps.append(f"   - Entregável RF-{idx:02d}: {item.content}")
     else:
         pending.append("Requisitos funcionais ausentes para detalhar entregáveis.")
-    steps.append("3. **Etapa 3 — Validação Final:** executar testes completos e revisar `ACCEPTANCE_CRITERIA.md`.")
+    steps.append("4. **Etapa 4 — Validação:** verificar cada requisito com o AC correspondente e respeitar as restrições confirmadas.")
 
     content = (
         f"# Plano de Implementação — {plan.name or 'Projeto'}\n\n"

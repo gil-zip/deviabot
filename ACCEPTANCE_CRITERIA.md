@@ -104,9 +104,9 @@ Os critérios detalhados deste módulo estão definidos em `docs/specs/spec_eval
 
 | ID | Critério | Condição de aprovação |
 |---|---|---|
-| AC-47 | Dataset | O arquivo `data/evaluation/evaluation_dataset.json` contém pelo menos 20 casos principais válidos. |
-| AC-48 | Referências | Os casos principais possuem respostas de referência revisadas. |
-| AC-49 | Casos negativos | O conjunto complementar possui pelo menos cinco casos sem resposta disponível. |
+| AC-47 | Dataset | O arquivo `data/evaluation/evaluation_dataset.json` contém pelo menos 20 casos principais válidos; 25 é o alvo recomendado, cobrindo cinco categorias e buscando equilíbrio sem cotas artificiais. |
+| AC-48 | Referências | Perguntas, referências, contextos e evidências possuem correspondência revisada por uma pessoa; a validação automatizada não declara qualidade semântica. |
+| AC-49 | Casos negativos | O conjunto complementar possui pelo menos cinco casos sem resposta disponível, separados dos casos principais. |
 | AC-50 | BM25-only | O experimento de recuperação lexical pode ser executado. |
 | AC-51 | Vetorial-only | O experimento de recuperação vetorial pode ser executado. |
 | AC-52 | Híbrido | O experimento BM25 + vetorial + RRF pode ser executado. |
