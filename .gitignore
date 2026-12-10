@@ -2,6 +2,7 @@
 .venv/
 venv/
 env/
+.venv_clean
 
 # Variáveis de ambiente e credenciais
 .env

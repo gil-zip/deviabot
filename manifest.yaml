@@ -9,7 +9,7 @@ project:
     agentes externos de programação.
   language: "Python"
   python_version: "3.12"
-  status: "initial_structure"
+  status: "stage_8_validation_complete"
 
 application:
   interface: "Streamlit"
@@ -19,19 +19,19 @@ application:
 features:
   - id: "technical_consulting"
     name: "Consultoria técnica com RAG"
-    status: "planned"
+    status: "implemented"
 
   - id: "project_planning"
     name: "Planejamento de projetos"
-    status: "planned"
+    status: "implemented"
 
   - id: "harness_generation"
     name: "Geração de Harness"
-    status: "planned"
+    status: "implemented"
 
   - id: "rag_evaluation"
     name: "Avaliação do RAG"
-    status: "planned"
+    status: "implemented"
 
 technologies:
   language: "Python 3.12"

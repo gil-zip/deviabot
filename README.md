@@ -271,10 +271,23 @@ Consulte esses arquivos antes de modificar a arquitetura ou o comportamento espe
 
 ## 14. Estado do projeto
 
-O projeto encontra-se na fase de estruturação inicial.
+O projeto completou a **Etapa 8 — Integração e validação final**.
 
-As funcionalidades serão implementadas incrementalmente, seguindo o fluxo definido em `BOOTSTRAP_PROMPT.md` e os critérios de `ACCEPTANCE_CRITERIA.md`.
+Todas as funcionalidades centrais estão implementadas e testadas:
+- ✅ Consultoria técnica com RAG (recuperação híbrida, citações rastreáveis)
+- ✅ Planejamento progressivo de projetos (extração, lacunas, confirmação)
+- ✅ Geração de Harness (7 documentos, revisão individual, exportação ZIP)
+- ✅ Avaliação RAG (infraestrutura completa, dataset validado, relatórios HTML/JSON/CSV)
 
-## 15. Licença
+Pendente para validação prática pelo usuário:
+- Execução do experimento RAGAS com chamadas reais a provedores (baseline)
+- Testes exploratórios de usabilidade pela interface Streamlit
+- Validação semântica humana do dataset de avaliação
+
+## 15. Limitações conhecidas
+
+Consulte `docs/limitations.md` para a lista completa de limitações técnicas, validações pendentes e melhorias futuras.
+
+## 16. Licença
 
 A licença deverá ser definida conforme as condições de distribuição e entrega do projeto.
